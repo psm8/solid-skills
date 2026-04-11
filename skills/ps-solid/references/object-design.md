@@ -77,10 +77,10 @@ class BankAccount
   // PRECONDITION: amount > 0
   // POSTCONDITION: balance decreased by amount OR error returned
   withdraw(amount) returns WithdrawResult
-    if (amount.isNegativeOrZero())
+    if amount.isNegativeOrZero()
       return WithdrawResult.invalidAmount()
 
-    if (this.balance.isLessThan(amount))
+    if this.balance.isLessThan(amount)
       return WithdrawResult.insufficientFunds()
 
     this.balance = this.balance.minus(amount)

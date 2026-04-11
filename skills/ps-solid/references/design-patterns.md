@@ -31,7 +31,7 @@ Patterns should solve problems you HAVE, not problems you MIGHT have.
 
 ```
 class Logger
-  private static instance: Logger
+  private static instance
   
   private constructor()
   
@@ -64,7 +64,7 @@ class PushNotification implements Notification
   // implementation
 
 class NotificationFactory
-  function create(type: string) returns Notification
+  function create(type) returns Notification
     switch type
       case 'email': return new EmailNotification()
       case 'sms': return new SMSNotification()

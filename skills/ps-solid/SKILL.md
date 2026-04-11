@@ -1,5 +1,5 @@
 ---
-name: solid
+name: ps-solid
 description: Use this skill when writing code, implementing features, refactoring, planning architecture, designing systems, reviewing code, or debugging in any object-oriented language. This skill transforms junior-level code into senior-engineer quality software through SOLID principles, TDD, clean code practices, and professional software design.
 ---
 

@@ -59,6 +59,8 @@ npx skills add ramziddin/solid-skills
 
 ## Usage
 
+### As a Skill (Single Invocation)
+
 Skills are automatically available once installed. The agent will use them when relevant tasks are detected.
 
 **Examples:**
@@ -69,22 +71,45 @@ Skills are automatically available once installed. The agent will use them when 
 - "Add tests for this module"
 - "Design the architecture for a payment system"
 
-## Skill Structure
+### As an Agent (Multi-Turn Persistent)
+
+For long-running development where SOLID principles must stay active across 100+ turns:
+
+```bash
+copilot --agent ps-solid-agent "Build a shopping cart feature in Java with TDD"
+```
+
+The **ps-solid-agent** keeps principles active throughout your entire session. Recommended for:
+
+- ✓ Fleet autopilot development (multi-turn, long-running)
+- ✓ Feature development with strict quality enforcement
+- ✓ Refactoring campaigns
+- ✓ Architecture planning sessions
+- ✓ Code quality reviews
+- ✓ Teaching junior developers
+
+**Agent file:** `agents/ps-solid-agent.md` (generated from `skills/ps-solid/SKILL.md`)
+
+## Repository Structure
 
 ```
-skills/
-└── solid/
-    ├── SKILL.md           # Main skill instructions
-    └── references/        # Supporting documentation
-        ├── solid-principles.md
-        ├── tdd.md
-        ├── testing.md
-        ├── clean-code.md
-        ├── code-smells.md
-        ├── design-patterns.md
-        ├── architecture.md
-        ├── object-design.md
-        └── complexity.md
+solid-skills/
+├── README.md              # This file
+├── skills/
+│   └── ps-solid/
+│       ├── SKILL.md                 # Main skill instructions
+│       └── references/              # Supporting documentation (9 files)
+│           ├── solid-principles.md
+│           ├── tdd.md
+│           ├── testing.md
+│           ├── clean-code.md
+│           ├── code-smells.md
+│           ├── design-patterns.md
+│           ├── architecture.md
+│           ├── object-design.md
+│           └── complexity.md
+└── agents/
+    └──ps-solid-agent.md            # Agent definition (discoverable by Copilot CLI)
 ```
 
 ## Credits
