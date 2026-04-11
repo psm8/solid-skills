@@ -65,39 +65,39 @@ Excessive coupling between classes.
 
 **Symptom:** Method > 10 lines, doing multiple things.
 
-```typescript
+```
 // SMELL
 function processOrder(order: Order) {
   // Validate
-  if (!order.items.length) throw new Error('Empty');
-  if (!order.customer) throw new Error('No customer');
+  if (order.items.isEmpty()) throw Error('Empty')
+  if (!order.customer) throw Error('No customer')
 
   // Calculate
-  let total = 0;
-  for (const item of order.items) {
-    total += item.price * item.quantity;
+  total = 0
+  for (item in order.items) {
+    total += item.price * item.quantity
     if (item.discount) {
-      total -= item.discount;
+      total -= item.discount
     }
   }
 
   // Apply tax
-  const taxRate = getTaxRate(order.customer.state);
-  total = total * (1 + taxRate);
+  taxRate = getTaxRate(order.customer.state)
+  total = total * (1 + taxRate)
 
   // Save
-  db.orders.insert({ ...order, total });
+  db.orders.insert(order, total)
 
   // Notify
-  emailService.send(order.customer.email, 'Order confirmed');
+  emailService.send(order.customer.email, 'Order confirmed')
 }
 
 // REFACTORED
 function processOrder(order: Order) {
-  validateOrder(order);
-  const total = calculateTotal(order);
-  saveOrder(order, total);
-  notifyCustomer(order);
+  validateOrder(order)
+  total = calculateTotal(order)
+  saveOrder(order, total)
+  notifyCustomer(order)
 }
 ```
 
@@ -105,69 +105,85 @@ function processOrder(order: Order) {
 
 **Symptom:** Class with many responsibilities, > 50 lines.
 
-```typescript
+```
 // SMELL: God class
 class User {
   // User data
-  name: string;
-  email: string;
+  name: String
+  email: String
 
   // Authentication
-  login() { }
-  logout() { }
-  resetPassword() { }
+  login(): Void { }
+  logout(): Void { }
+  resetPassword(): Void { }
 
   // Preferences
-  setTheme() { }
-  setLanguage() { }
+  setTheme(): Void { }
+  setLanguage(): Void { }
 
   // Notifications
-  sendEmail() { }
-  sendSMS() { }
+  sendEmail(): Void { }
+  sendSMS(): Void { }
 
   // Billing
-  charge() { }
-  refund() { }
+  charge(): Void { }
+  refund(): Void { }
 }
 
 // REFACTORED: Separate classes
-class User { name: string; email: string; }
-class AuthService { login(); logout(); resetPassword(); }
-class UserPreferences { setTheme(); setLanguage(); }
-class NotificationService { sendEmail(); sendSMS(); }
-class BillingService { charge(); refund(); }
+class User {
+  name: String
+  email: String
+}
+class AuthService {
+  login(): Void { }
+  logout(): Void { }
+  resetPassword(): Void { }
+}
+class UserPreferences {
+  setTheme(): Void { }
+  setLanguage(): Void { }
+}
+class NotificationService {
+  sendEmail(): Void { }
+  sendSMS(): Void { }
+}
+class BillingService {
+  charge(): Void { }
+  refund(): Void { }
+}
 ```
 
 ### 3. Feature Envy
 
 **Symptom:** Method uses another class's data more than its own.
 
-```typescript
+```
 // SMELL: Order envies Customer
 class Order {
-  calculateShipping(customer: Customer): number {
-    if (customer.country === 'US') {
-      if (customer.state === 'CA') return 10;
-      return 15;
+  calculateShipping(customer: Customer): Number {
+    if (customer.country == 'US') {
+      if (customer.state == 'CA') return 10
+      return 15
     }
-    return 25;
+    return 25
   }
 }
 
 // REFACTORED: Move to Customer
 class Customer {
-  getShippingCost(): number {
-    if (this.country === 'US') {
-      if (this.state === 'CA') return 10;
-      return 15;
+  getShippingCost(): Number {
+    if (this.country == 'US') {
+      if (this.state == 'CA') return 10
+      return 15
     }
-    return 25;
+    return 25
   }
 }
 
 class Order {
-  calculateShipping(): number {
-    return this.customer.getShippingCost();
+  calculateShipping(): Number {
+    return this.customer.getShippingCost()
   }
 }
 ```
@@ -176,24 +192,30 @@ class Order {
 
 **Symptom:** Using primitives for domain concepts.
 
-```typescript
+```
 // SMELL
-function createUser(email: string, age: number, zipCode: string) {
+function createUser(email: String, age: Number, zipCode: String) {
   // No validation, easy to pass wrong values
-  if (!email.includes('@')) throw new Error();
-  if (age < 0) throw new Error();
+  if (!email.contains('@')) throw Error()
+  if (age < 0) throw Error()
 }
 
 // REFACTORED: Value objects
 class Email {
-  constructor(private value: string) {
-    if (!value.includes('@')) throw new InvalidEmail();
+  private value: String
+  
+  constructor(value: String) {
+    if (!value.contains('@')) throw Error('InvalidEmail')
+    this.value = value
   }
 }
 
 class Age {
-  constructor(private value: number) {
-    if (value < 0 || value > 150) throw new InvalidAge();
+  private value: Number
+  
+  constructor(value: Number) {
+    if (value < 0 || value > 150) throw Error('InvalidAge')
+    this.value = value
   }
 }
 
@@ -206,33 +228,38 @@ function createUser(email: Email, age: Age, address: Address) {
 
 **Symptom:** Switching on type, repeated across codebase.
 
-```typescript
+```
 // SMELL
-function getArea(shape: Shape): number {
+function getArea(shape: Shape): Number {
   switch (shape.type) {
-    case 'circle': return Math.PI * shape.radius ** 2;
-    case 'rectangle': return shape.width * shape.height;
-    case 'triangle': return 0.5 * shape.base * shape.height;
+    case 'circle': return PI * shape.radius ^ 2
+    case 'rectangle': return shape.width * shape.height
+    case 'triangle': return 0.5 * shape.base * shape.height
   }
 }
 
-function getPerimeter(shape: Shape): number {
-  switch (shape.type) { // Same switch again!
-    case 'circle': return 2 * Math.PI * shape.radius;
+function getPerimeter(shape: Shape): Number {
+  switch (shape.type) {  // Same switch again!
+    case 'circle': return 2 * PI * shape.radius
     // ...
   }
 }
 
 // REFACTORED: Polymorphism
 interface Shape {
-  getArea(): number;
-  getPerimeter(): number;
+  getArea(): Number
+  getPerimeter(): Number
 }
 
 class Circle implements Shape {
-  constructor(private radius: number) {}
-  getArea(): number { return Math.PI * this.radius ** 2; }
-  getPerimeter(): number { return 2 * Math.PI * this.radius; }
+  private radius: Number
+  
+  constructor(radius: Number) {
+    this.radius = radius
+  }
+  
+  getArea(): Number { return PI * this.radius ^ 2 }
+  getPerimeter(): Number { return 2 * PI * this.radius }
 }
 ```
 
@@ -240,41 +267,41 @@ class Circle implements Shape {
 
 **Symptom:** Classes know too much about each other's internals.
 
-```typescript
+```
 // SMELL
 class Order {
   process() {
-    const inventory = new Inventory();
+    inventory = new Inventory()
     // Reaching into inventory's internals
-    for (const item of this.items) {
-      const stock = inventory.stockLevels[item.sku];
+    for (item in this.items) {
+      stock = inventory.stockLevels[item.sku]
       if (stock.quantity < item.quantity) {
-        throw new Error('Out of stock');
+        throw Error('Out of stock')
       }
-      inventory.stockLevels[item.sku].quantity -= item.quantity;
+      inventory.stockLevels[item.sku].quantity -= item.quantity
     }
   }
 }
 
 // REFACTORED: Tell, don't ask
 class Inventory {
-  reserve(items: OrderItem[]): ReserveResult {
+  reserve(items: List<OrderItem>): ReserveResult {
     // Inventory manages its own state
-    for (const item of items) {
+    for (item in items) {
       if (!this.canReserve(item)) {
-        return ReserveResult.outOfStock(item);
+        return ReserveResult.outOfStock(item)
       }
     }
-    this.deductStock(items);
-    return ReserveResult.success();
+    this.deductStock(items)
+    return ReserveResult.success()
   }
 }
 
 class Order {
   process(inventory: Inventory) {
-    const result = inventory.reserve(this.items);
+    result = inventory.reserve(this.items)
     if (!result.isSuccess()) {
-      throw new OutOfStockError(result.failedItem);
+      throw Error('OutOfStockError')
     }
   }
 }
@@ -284,27 +311,27 @@ class Order {
 
 **Symptom:** "Just in case" abstractions that aren't used.
 
-```typescript
+```
 // SMELL: Over-engineered for hypothetical needs
 interface PaymentProcessor {
-  process(): void;
-  rollback(): void;
-  audit(): void;
-  generateReport(): void;
-  scheduleRecurring(): void;
+  process(): Void
+  rollback(): Void
+  audit(): Void
+  generateReport(): Void
+  scheduleRecurring(): Void
 }
 
 class StripeProcessor implements PaymentProcessor {
   process() { /* actual code */ }
-  rollback() { throw new Error('Not implemented'); }
-  audit() { throw new Error('Not implemented'); }
-  generateReport() { throw new Error('Not implemented'); }
-  scheduleRecurring() { throw new Error('Not implemented'); }
+  rollback() { throw Error('Not implemented') }
+  audit() { throw Error('Not implemented') }
+  generateReport() { throw Error('Not implemented') }
+  scheduleRecurring() { throw Error('Not implemented') }
 }
 
 // REFACTORED: YAGNI
 interface PaymentProcessor {
-  process(): void;
+  process(): Void
 }
 
 class StripeProcessor implements PaymentProcessor {

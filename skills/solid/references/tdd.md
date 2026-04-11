@@ -12,29 +12,27 @@ Write a failing test that describes the behavior you want. The test should:
 - Describe WHAT, not HOW
 - Be a concrete example, not an abstract statement
 
-```typescript
+```
 // BAD: Abstract
-it('can add numbers', () => { ... });
+test 'can add numbers' { ... }
 
 // GOOD: Concrete example
-it('when adding 2 + 3, returns 5', () => { ... });
+test 'when adding 2 + 3, returns 5' { ... }
 ```
 
 ### GREEN Phase
 Write the **simplest possible code** to make the test pass. Two strategies:
 
 1. **Fake It** - Return a hardcoded value
-   ```typescript
-   add(a: number, b: number): number {
-     return 5; // Simplest thing!
-   }
+   ```
+   function add(a, b)
+     return 5  // Simplest thing!
    ```
 
 2. **Obvious Implementation** - If you know the solution
-   ```typescript
-   add(a: number, b: number): number {
-     return a + b;
-   }
+   ```
+   function add(a, b)
+     return a + b
    ```
 
 **Prefer Fake It** when learning or unsure. Let more tests drive the real implementation.
@@ -58,7 +56,7 @@ This is where **design happens**. Look for:
 
 Why? Wrong abstractions are worse than duplication. Wait for the pattern to emerge.
 
-```typescript
+```
 // Duplication #1 - Leave it
 // Duplication #2 - Note it, leave it
 // Duplication #3 - NOW extract it
@@ -90,19 +88,19 @@ Higher priority = simpler. Avoid jumping to complex transformations too early.
 
 Structure every test:
 
-```typescript
-it('calculates total with discount', () => {
+```
+test 'calculates total with discount' {
   // ARRANGE - Set up the world
-  const order = new Order();
-  order.addItem({ price: 100 });
-  const discount = new PercentDiscount(10);
+  order = Order.new()
+  order.addItem({ price: 100 })
+  discount = PercentDiscount.new(10)
 
   // ACT - Execute the behavior
-  const total = order.calculateTotal(discount);
+  total = order.calculateTotal(discount)
 
   // ASSERT - Verify the outcome
-  expect(total).toBe(90);
-});
+  assert total equals 90
+}
 ```
 
 ## Writing Tests Backwards
@@ -119,12 +117,12 @@ Sometimes it helps to write AAA in reverse:
 - **One example per test** for easy debugging
 - Avoid leaking implementation details
 
-```typescript
+```
 // BAD: Technical, implementation-focused
-it('should set the data property to 1', () => { ... });
+test 'should set the data property to 1' { ... }
 
 // GOOD: Behavior-focused, domain language
-it('should recognize "mom" as a palindrome', () => { ... });
+test 'should recognize "mom" as a palindrome' { ... }
 ```
 
 ## Classic vs Mockist TDD

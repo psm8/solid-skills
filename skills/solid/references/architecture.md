@@ -72,41 +72,42 @@ Infrastructure → Application → Domain
 - Domain has zero dependencies on infrastructure
 - Use interfaces to invert dependencies
 
-```typescript
+```
 // Domain defines the interface (inner)
-interface UserRepository {
-  save(user: User): Promise<void>;
-  findById(id: UserId): Promise<User | null>;
-}
+interface UserRepository
+  function save(user) returns void
+  function findById(id) returns User or null
 
 // Infrastructure implements it (outer)
-class PostgresUserRepository implements UserRepository {
-  save(user: User): Promise<void> {
+class PostgresUserRepository implements UserRepository
+  function save(user) returns void
     // SQL here
-  }
-}
 
 // Domain service uses the interface
-class UserService {
-  constructor(private repo: UserRepository) {} // Depends on abstraction
-}
+class UserService
+  constructor(repo)
+    this.repo = repo  // Depends on abstraction
 ```
 
 ### 4. Contracts
 
 Interfaces define boundaries between components.
 
-```typescript
+```
 // The contract
-interface PaymentGateway {
-  charge(amount: Money, card: CardDetails): Promise<ChargeResult>;
-  refund(chargeId: string): Promise<RefundResult>;
-}
+interface PaymentGateway
+  function charge(amount, card) returns ChargeResult
+  function refund(chargeId) returns RefundResult
 
 // Multiple implementations possible
-class StripeGateway implements PaymentGateway { }
-class PayPalGateway implements PaymentGateway { }
-class MockGateway implements PaymentGateway { }  // For tests
+class StripeGateway implements PaymentGateway
+  // implementation
+
+class PayPalGateway implements PaymentGateway
+  // implementation
+
+class MockGateway implements PaymentGateway
+  // implementation (for tests)
 ```
 
 ### 5. Cross-Cutting Concerns
@@ -119,16 +120,14 @@ Concerns that span multiple features: logging, auth, validation, error handling.
 - Aspect-oriented approaches
 - Base classes (use sparingly)
 
-```typescript
+```
 // Middleware approach
-class LoggingMiddleware {
-  handle(request: Request, next: Handler): Response {
-    console.log(`Request: ${request.path}`);
-    const response = next(request);
-    console.log(`Response: ${response.status}`);
-    return response;
-  }
-}
+class LoggingMiddleware
+  function handle(request, next)
+    print('Request: ' + request.path)
+    response = next(request)
+    print('Response: ' + response.status)
+    return response
 ```
 
 ### 6. Conway's Law

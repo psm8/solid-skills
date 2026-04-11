@@ -28,16 +28,20 @@ Test ONE class or function in isolation.
 - No external dependencies (mocked)
 - Most of your tests should be unit tests
 
-```typescript
-describe('Order', () => {
-  it('calculates total correctly', () => {
-    const order = new Order();
-    order.addItem({ price: 100 });
-    order.addItem({ price: 50 });
+```
+// Pseudocode: Unit test structure
+test 'Order: calculates total correctly' {
+  // Arrange
+  order = new Order()
+  order.addItem({ price: 100 })
+  order.addItem({ price: 50 })
 
-    expect(order.calculateTotal()).toBe(150);
-  });
-});
+  // Act
+  total = order.calculateTotal()
+
+  // Assert
+  assert total == 150
+}
 ```
 
 ### Integration Tests
@@ -49,24 +53,21 @@ Test multiple components together.
 - Test boundaries between components
 - Fewer than unit tests
 
-```typescript
-describe('OrderService Integration', () => {
-  let db: Database;
-  let service: OrderService;
+```
+// Pseudocode: Integration test structure
+test 'OrderService Integration: saves and retrieves an order' {
+  // Setup
+  db = new TestDatabase()
+  service = new OrderService(new OrderRepository(db))
 
-  beforeAll(async () => {
-    db = await Database.connect();
-    service = new OrderService(new PostgresOrderRepo(db));
-  });
+  // Act
+  order = Order.create({ customerId: '123' })
+  service.save(order)
+  retrieved = service.findById(order.id)
 
-  it('saves and retrieves an order', async () => {
-    const order = Order.create({ customerId: '123' });
-    await service.save(order);
-
-    const retrieved = await service.findById(order.id);
-    expect(retrieved).toEqual(order);
-  });
-});
+  // Assert
+  assert retrieved == order
+}
 ```
 
 ### E2E / Acceptance Tests
@@ -78,18 +79,19 @@ Test the entire system from user perspective.
 - Most brittle (many moving parts)
 - Test critical paths only
 
-```typescript
-describe('Checkout Flow', () => {
-  it('user can complete purchase', async () => {
-    await page.goto('/products');
-    await page.click('[data-testid="add-to-cart"]');
-    await page.click('[data-testid="checkout"]');
-    await page.fill('[name="card"]', '4242424242424242');
-    await page.click('[data-testid="pay"]');
+```
+// Pseudocode: E2E test structure
+test 'Checkout Flow: user can complete purchase' {
+  // Navigate and interact with UI
+  page.goto('/products')
+  page.click('[data-testid="add-to-cart"]')
+  page.click('[data-testid="checkout"]')
+  page.fill('[name="card"]', '4242424242424242')
+  page.click('[data-testid="pay"]')
 
-    expect(await page.textContent('h1')).toBe('Order Confirmed');
-  });
-});
+  // Assert final state
+  assert page.title() contains 'Order Confirmed'
+}
 ```
 
 ---
@@ -98,19 +100,20 @@ describe('Checkout Flow', () => {
 
 Structure EVERY test this way:
 
-```typescript
-it('applies discount to premium users', () => {
+```
+// Pseudocode: Arrange-Act-Assert pattern
+test 'applies discount to premium users' {
   // ARRANGE - Set up the test world
-  const user = new User({ isPremium: true });
-  const cart = new Cart(user);
-  cart.addItem({ price: 100 });
+  user = new User({ isPremium: true })
+  cart = new Cart(user)
+  cart.addItem({ price: 100 })
 
   // ACT - Execute the behavior under test
-  const total = cart.calculateTotal();
+  total = cart.calculateTotal()
 
   // ASSERT - Verify the expected outcome
-  expect(total).toBe(80); // 20% discount
-});
+  assert total == 80  // 20% discount
+}
 ```
 
 ### Writing AAA Backwards
@@ -127,35 +130,35 @@ Sometimes easier to write in reverse:
 
 ### Bad: Abstract, Technical
 
-```typescript
-it('should work correctly')
-it('handles the edge case')
-it('sets the data property')
+```
+test 'should work correctly'
+test 'handles the edge case'
+test 'sets the data property'
 ```
 
 ### Good: Concrete Examples, Domain Language
 
-```typescript
-it('calculates 20% discount for premium users')
-it('returns error when cart is empty')
-it('recognizes "racecar" as a palindrome')
+```
+test 'calculates 20% discount for premium users'
+test 'returns error when cart is empty'
+test 'recognizes "racecar" as a palindrome'
 ```
 
 ### Format
 
-```typescript
+```
 // Option 1: should + behavior
-it('should apply tax based on shipping state')
+test 'should apply tax based on shipping state'
 
 // Option 2: when + then
-it('when adding 2 + 3, then returns 5')
+test 'when adding 2 + 3, then returns 5'
 
 // Option 3: Given-When-Then (for complex scenarios)
-describe('given a premium user', () => {
-  describe('when they checkout', () => {
-    it('then they receive 20% discount', () => { ... });
-  });
-});
+describe 'given a premium user' {
+  describe 'when they checkout' {
+    test 'then they receive 20% discount' { ... }
+  }
+}
 ```
 
 ---
@@ -166,64 +169,64 @@ describe('given a premium user', () => {
 
 Object passed but never used.
 
-```typescript
-const dummyLogger = {} as Logger;
-new UserService(realRepo, dummyLogger);
+```
+dummyLogger = new Object()  // Empty or stub
+new UserService(realRepo, dummyLogger)
 ```
 
 ### Stub
 
 Returns predefined values.
 
-```typescript
-const stubRepo: UserRepo = {
-  findById: () => Promise.resolve(new User({ name: 'Test' })),
-  save: () => Promise.resolve(),
-};
+```
+stubRepo = {
+  findById: (id) => return new User({ name: 'Test' })
+  save: (user) -> return void
+}
 ```
 
 ### Spy
 
 Records how it was called.
 
-```typescript
-const emailSpy = {
-  sentEmails: [] as string[],
-  send(to: string, message: string) {
-    this.sentEmails.push(to);
+```
+emailSpy = {
+  sentEmails: List<String> = []
+  send(to: String, message: String): Void {
+    this.sentEmails.add(to)
   }
-};
+}
 
 // Later
-expect(emailSpy.sentEmails).toContain('user@example.com');
+assert emailSpy.sentEmails.contains('user@example.com')
 ```
 
 ### Mock
 
-Verifies expected interactions.
+Verifies expected interactions (using framework-specific mocking).
 
-```typescript
-const mockRepo = jest.fn<UserRepo>();
-mockRepo.save.mockResolvedValue(undefined);
+```
+mockRepo = createMock(UserRepo)
+mockRepo.save returns undefined
 
 // After test
-expect(mockRepo.save).toHaveBeenCalledWith(expectedUser);
+assert mockRepo.save was called with expectedUser
 ```
 
 ### Fake
 
 Working implementation (simplified).
 
-```typescript
+```
 class InMemoryUserRepo implements UserRepo {
-  private users: Map<string, User> = new Map();
+  private users: Map<String, User> = new Map()
 
-  async save(user: User): Promise<void> {
-    this.users.set(user.id, user);
+  save(user: User): Void {
+    users.put(user.id, user)
   }
 
-  async findById(id: string): Promise<User | null> {
-    return this.users.get(id) || null;
+  findById(id: String): User {
+    return users.get(id)
   }
 }
 ```
@@ -238,20 +241,20 @@ class InMemoryUserRepo implements UserRepo {
 - Test business rules, value objects, entities
 - Fast, comprehensive
 
-```typescript
-describe('Money', () => {
-  it('adds amounts with same currency', () => {
-    const a = Money.dollars(10);
-    const b = Money.dollars(20);
-    expect(a.add(b).equals(Money.dollars(30))).toBe(true);
-  });
+```
+describe 'Money' {
+  test 'adds amounts with same currency' {
+    a = Money.dollars(10)
+    b = Money.dollars(20)
+    assert a.add(b).equals(Money.dollars(30))
+  }
 
-  it('throws when adding different currencies', () => {
-    const usd = Money.dollars(10);
-    const eur = Money.euros(10);
-    expect(() => usd.add(eur)).toThrow(CurrencyMismatch);
-  });
-});
+  test 'throws when adding different currencies' {
+    usd = Money.dollars(10)
+    eur = Money.euros(10)
+    assert throws(() -> usd.add(eur), CurrencyMismatch)
+  }
+}
 ```
 
 ### Application Layer
@@ -259,19 +262,19 @@ describe('Money', () => {
 - Integration tests with mocked infrastructure
 - Test use case orchestration
 
-```typescript
-describe('CreateOrderUseCase', () => {
-  it('creates order and sends confirmation', async () => {
-    const orderRepo = new InMemoryOrderRepo();
-    const emailService = { send: jest.fn() };
-    const useCase = new CreateOrderUseCase(orderRepo, emailService);
+```
+describe 'CreateOrderUseCase' {
+  test 'creates order and sends confirmation' {
+    orderRepo = new InMemoryOrderRepo()
+    emailService = createMock(EmailService)
+    useCase = new CreateOrderUseCase(orderRepo, emailService)
 
-    await useCase.execute({ customerId: '123', items: [...] });
+    useCase.execute({ customerId: '123', items: [...] })
 
-    expect(orderRepo.count()).toBe(1);
-    expect(emailService.send).toHaveBeenCalled();
-  });
-});
+    assert orderRepo.count() == 1
+    assert emailService.send was called
+  }
+}
 ```
 
 ### Infrastructure Layer
@@ -279,22 +282,20 @@ describe('CreateOrderUseCase', () => {
 - Integration tests with real dependencies
 - Test database, API integrations
 
-```typescript
-describe('PostgresOrderRepo', () => {
-  let repo: PostgresOrderRepo;
+```
+describe 'OrderRepository' {
+  beforeAll {
+    repo = new OrderRepository(testDb)
+  }
 
-  beforeAll(async () => {
-    repo = new PostgresOrderRepo(testDb);
-  });
+  test 'persists and retrieves order' {
+    order = Order.create({ ... })
+    repo.save(order)
 
-  it('persists and retrieves order', async () => {
-    const order = Order.create({ ... });
-    await repo.save(order);
-
-    const found = await repo.findById(order.id);
-    expect(found).toEqual(order);
-  });
-});
+    found = repo.findById(order.id)
+    assert found == order
+  }
+}
 ```
 
 ---
@@ -311,33 +312,31 @@ Focus integration tests on:
 
 Verify implementations match interfaces.
 
-```typescript
+```
 // Shared contract test
-function testUserRepoContract(createRepo: () => UserRepo) {
-  describe('UserRepo Contract', () => {
-    let repo: UserRepo;
+function testUserRepoContract(createRepo: Function): Void {
+  describe 'UserRepo Contract' {
+    beforeEach {
+      repo = createRepo()
+    }
 
-    beforeEach(() => {
-      repo = createRepo();
-    });
+    test 'saves and retrieves user' {
+      user = User.create({ name: 'Test' })
+      repo.save(user)
+      found = repo.findById(user.id)
+      assert found == user
+    }
 
-    it('saves and retrieves user', async () => {
-      const user = User.create({ name: 'Test' });
-      await repo.save(user);
-      const found = await repo.findById(user.id);
-      expect(found).toEqual(user);
-    });
-
-    it('returns null for missing user', async () => {
-      const found = await repo.findById('nonexistent');
-      expect(found).toBeNull();
-    });
-  });
+    test 'returns null for missing user' {
+      found = repo.findById('nonexistent')
+      assert found == null
+    }
+  }
 }
 
 // Apply to all implementations
-testUserRepoContract(() => new InMemoryUserRepo());
-testUserRepoContract(() => new PostgresUserRepo(testDb));
+testUserRepoContract(() -> new InMemoryUserRepo())
+testUserRepoContract(() -> new SqlUserRepo(testDb))
 ```
 
 ---
@@ -346,40 +345,40 @@ testUserRepoContract(() => new PostgresUserRepo(testDb));
 
 Create test objects easily.
 
-```typescript
+```
 class OrderBuilder {
-  private props: Partial<OrderProps> = {
+  private props: Map<String, Any> = {
     id: 'order-1',
     customerId: 'cust-1',
     items: [],
-    status: 'pending',
-  };
-
-  withId(id: string): OrderBuilder {
-    this.props.id = id;
-    return this;
+    status: 'pending'
   }
 
-  withItems(items: Item[]): OrderBuilder {
-    this.props.items = items;
-    return this;
+  withId(id: String): OrderBuilder {
+    props.put('id', id)
+    return this
+  }
+
+  withItems(items: List<Item>): OrderBuilder {
+    props.put('items', items)
+    return this
   }
 
   paid(): OrderBuilder {
-    this.props.status = 'paid';
-    return this;
+    props.put('status', 'paid')
+    return this
   }
 
   build(): Order {
-    return Order.create(this.props as OrderProps);
+    return Order.create(props)
   }
 }
 
 // Usage
-const order = new OrderBuilder()
+order = new OrderBuilder()
   .withItems([{ sku: 'ABC', price: 100 }])
   .paid()
-  .build();
+  .build()
 ```
 
 ---

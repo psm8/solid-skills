@@ -75,19 +75,21 @@ Respect future readers (including yourself). Write for humans first.
 3. Prefer boring, well-understood approaches
 4. Question every abstraction
 
-```typescript
+```
 // Over-engineered
-class UserServiceFactoryProvider {
-  private static instance: UserServiceFactoryProvider;
+class UserServiceFactoryProvider
+  private static instance
 
-  static getInstance(): UserServiceFactoryProvider { ... }
-  createFactory(): UserServiceFactory { ... }
-}
+  static function getInstance() returns UserServiceFactoryProvider
+    // ...
+  
+  function createFactory() returns UserServiceFactory
+    // ...
 
 // KISS
-class UserService {
-  getUser(id: string): User { ... }
-}
+class UserService
+  function getUser(id) returns User
+    // ...
 ```
 
 ---
@@ -108,22 +110,19 @@ class UserService {
 3. **Cognitive load** - More to understand
 4. **Wrong abstraction** - Guessing future needs incorrectly
 
-```typescript
+```
 // YAGNI violation: Building for hypothetical needs
-class User {
-  // "We might need these someday"
-  middleName?: string;
-  secondaryEmail?: string;
-  faxNumber?: string;
-  linkedinProfile?: string;
-  twitterHandle?: string;
-}
+class User
+  middleName
+  secondaryEmail
+  faxNumber
+  linkedinProfile
+  twitterHandle
 
 // YAGNI: Only what's needed NOW
-class User {
-  name: string;
-  email: Email;
-}
+class User
+  name
+  email
 ```
 
 ---
@@ -145,37 +144,33 @@ Duplication #3 → NOW extract it
 ```
 
 ### Example:
-```typescript
+```
 // First time - leave it
-function processUserOrder(order) {
-  validate(order);
-  calculateTax(order);
-  save(order);
-}
+function processUserOrder(order)
+  validate(order)
+  calculateTax(order)
+  save(order)
 
 // Second time - note the similarity, but leave it
-function processGuestOrder(order) {
-  validate(order);
-  calculateTax(order);
-  save(order);
-  sendGuestEmail(order);
-}
+function processGuestOrder(order)
+  validate(order)
+  calculateTax(order)
+  save(order)
+  sendGuestEmail(order)
 
 // Third time - NOW extract
-function processCorporateOrder(order) {
-  validate(order);
-  calculateTax(order);
-  save(order);
-  applyCorporateDiscount(order);
-}
+function processCorporateOrder(order)
+  validate(order)
+  calculateTax(order)
+  save(order)
+  applyCorporateDiscount(order)
 
 // After three, extract the common parts
-function processOrder(order: Order, postProcessing: (o: Order) => void) {
-  validate(order);
-  calculateTax(order);
-  save(order);
-  postProcessing(order);
-}
+function processOrder(order, postProcessing)
+  validate(order)
+  calculateTax(order)
+  save(order)
+  postProcessing(order)
 ```
 
 ---
@@ -191,46 +186,41 @@ function processOrder(order: Order, postProcessing: (o: Order) => void) {
 - **Data** vs **Behavior**
 
 ### Example:
-```typescript
+```
 // BAD: Mixed concerns
-class OrderProcessor {
-  process(order: Order) {
+class OrderProcessor
+  process(order)
     // Validation
-    if (!order.items.length) throw new Error('Empty');
+    if order.items.length equals 0
+      throw Error('Empty')
 
     // Business logic
-    let total = 0;
-    for (const item of order.items) {
-      total += item.price * item.quantity;
-    }
+    total = 0
+    for each item in order.items
+      total = total + item.price * item.quantity
 
     // Persistence
-    const db = new Database();
-    db.query(`INSERT INTO orders...`);
+    db = new Database()
+    db.query('INSERT INTO orders...')
 
     // Notification
-    const email = new EmailClient();
-    email.send(order.customer.email, 'Order confirmed');
-  }
-}
+    email = new EmailClient()
+    email.send(order.customer.email, 'Order confirmed')
 
 // GOOD: Separated concerns
-class OrderProcessor {
-  constructor(
-    private validator: OrderValidator,
-    private calculator: OrderCalculator,
-    private repository: OrderRepository,
-    private notifier: OrderNotifier
-  ) {}
+class OrderProcessor
+  constructor(validator, calculator, repository, notifier)
+    this.validator = validator
+    this.calculator = calculator
+    this.repository = repository
+    this.notifier = notifier
 
-  process(order: Order): ProcessResult {
-    this.validator.validate(order);
-    const total = this.calculator.calculateTotal(order);
-    const savedOrder = this.repository.save(order);
-    this.notifier.notifyConfirmation(savedOrder);
-    return ProcessResult.success(savedOrder);
-  }
-}
+  process(order) returns ProcessResult
+    this.validator.validate(order)
+    total = this.calculator.calculateTotal(order)
+    savedOrder = this.repository.save(order)
+    this.notifier.notifyConfirmation(savedOrder)
+    return ProcessResult.success(savedOrder)
 ```
 
 ---

@@ -14,24 +14,24 @@ God objects that do everything - hard to test, hard to change, hard to understan
 ### How to Apply
 Each class handles ONE responsibility. If you find yourself saying "and" when describing what a class does, split it.
 
-```typescript
+```
 // BAD: Multiple responsibilities
 class Order {
-  calculateTotal(): number { ... }
-  saveToDatabase(): void { ... }    // Persistence
-  generateInvoice(): string { ... } // Presentation
+  calculateTotal(): Number { ... }
+  saveToDatabase(): Void { ... }    // Persistence
+  generateInvoice(): String { ... } // Presentation
 }
 
 // GOOD: Single responsibility each
 class Order {
-  private items: OrderItem[] = [];
-
-  addItem(item: OrderItem): void { ... }
-  calculateTotal(): number { ... }
+  private items: List<OrderItem> = []
+  
+  addItem(item: OrderItem): Void { ... }
+  calculateTotal(): Number { ... }
 }
 
 class OrderRepository {
-  save(order: Order): Promise<void> { ... }
+  save(order: Order): Void { ... }
 }
 
 class InvoiceGenerator {
@@ -56,37 +56,37 @@ Having to modify existing, tested code every time requirements change. Risk of b
 ### How to Apply
 Design abstractions that allow new behavior through new classes, not edits to existing ones.
 
-```typescript
+```
 // BAD: Must modify to add new shipping
 class ShippingCalculator {
-  calculate(type: string, value: number): number {
-    if (type === 'standard') return value < 50 ? 5 : 0;
-    if (type === 'express') return 15;
+  calculate(type: String, value: Number): Number {
+    if (type == 'standard') return value < 50 ? 5 : 0
+    if (type == 'express') return 15
     // Must add more ifs for new types!
   }
 }
 
 // GOOD: Open for extension
 interface ShippingMethod {
-  calculateCost(orderValue: number): number;
+  calculateCost(orderValue: Number): Number
 }
 
 class StandardShipping implements ShippingMethod {
-  calculateCost(orderValue: number): number {
-    return orderValue < 50 ? 5 : 0;
+  calculateCost(orderValue: Number): Number {
+    return orderValue < 50 ? 5 : 0
   }
 }
 
 class ExpressShipping implements ShippingMethod {
-  calculateCost(orderValue: number): number {
-    return 15;
+  calculateCost(orderValue: Number): Number {
+    return 15
   }
 }
 
 // Add new shipping by creating new class, not modifying existing
 class SameDayShipping implements ShippingMethod {
-  calculateCost(orderValue: number): number {
-    return 25;
+  calculateCost(orderValue: Number): Number {
+    return 25
   }
 }
 ```
@@ -106,28 +106,31 @@ Subclasses that break expectations, requiring type-checking and special cases.
 ### How to Apply
 Subclasses must honor the contract of the parent. If the parent returns positive numbers, subclasses cannot return negatives.
 
-```typescript
+```
 // BAD: Violates parent's contract
 class DiscountPolicy {
-  getDiscount(value: number): number {
-    return 0; // Non-negative expected
+  getDiscount(value: Number): Number {
+    return 0  // Non-negative expected
   }
 }
 
 class WeirdDiscount extends DiscountPolicy {
-  getDiscount(value: number): number {
-    return -5; // Increases cost! Breaks expectations
+  getDiscount(value: Number): Number {
+    return -5  // Increases cost! Breaks expectations
   }
 }
 
 // GOOD: Enforces contract
 class DiscountPolicy {
-  constructor(private discount: number) {
-    if (discount < 0) throw new Error("Discount must be non-negative");
+  private discount: Number
+  
+  constructor(discount: Number) {
+    if (discount < 0) throw Error("Discount must be non-negative")
+    this.discount = discount
   }
 
-  getDiscount(): number {
-    return this.discount;
+  getDiscount(): Number {
+    return this.discount
   }
 }
 ```
@@ -147,35 +150,35 @@ Fat interfaces that force partial implementations, empty methods, or throws.
 ### How to Apply
 Split large interfaces into smaller, cohesive ones. Clients depend only on what they need.
 
-```typescript
+```
 // BAD: Fat interface
 interface WarehouseDevice {
-  printLabel(orderId: string): void;
-  scanBarcode(): string;
-  packageItem(orderId: string): void;
+  printLabel(orderId: String): Void
+  scanBarcode(): String
+  packageItem(orderId: String): Void
 }
 
 class BasicPrinter implements WarehouseDevice {
-  printLabel(orderId: string): void { /* works */ }
-  scanBarcode(): string { throw new Error("Not supported"); } // Forced!
-  packageItem(orderId: string): void { throw new Error("Not supported"); }
+  printLabel(orderId: String): Void { /* works */ }
+  scanBarcode(): String { throw Error("Not supported") }  // Forced!
+  packageItem(orderId: String): Void { throw Error("Not supported") }
 }
 
 // GOOD: Segregated interfaces
 interface LabelPrinter {
-  printLabel(orderId: string): void;
+  printLabel(orderId: String): Void
 }
 
 interface BarcodeScanner {
-  scanBarcode(): string;
+  scanBarcode(): String
 }
 
 interface ItemPackager {
-  packageItem(orderId: string): void;
+  packageItem(orderId: String): Void
 }
 
 class BasicPrinter implements LabelPrinter {
-  printLabel(orderId: string): void { /* only what it does */ }
+  printLabel(orderId: String): Void { /* only what it does */ }
 }
 ```
 
@@ -194,33 +197,37 @@ Tight coupling to specific implementations (databases, APIs, frameworks). Hard t
 ### How to Apply
 Depend on interfaces, inject implementations.
 
-```typescript
+```
 // BAD: Direct dependency on concrete class
 class OrderService {
-  private emailService = new SendGridEmailService(); // Locked in!
+  private emailService = new SendGridEmailService()  // Locked in!
 
-  confirmOrder(email: string): void {
-    this.emailService.send(email, "Order confirmed");
+  confirmOrder(email: String): Void {
+    this.emailService.send(email, "Order confirmed")
   }
 }
 
 // GOOD: Depend on abstraction
 interface EmailService {
-  send(to: string, message: string): void;
+  send(to: String, message: String): Void
 }
 
 class OrderService {
-  constructor(private emailService: EmailService) {}
+  private emailService: EmailService
+  
+  constructor(emailService: EmailService) {
+    this.emailService = emailService
+  }
 
-  confirmOrder(email: string): void {
-    this.emailService.send(email, "Order confirmed");
+  confirmOrder(email: String): Void {
+    this.emailService.send(email, "Order confirmed")
   }
 }
 
 // Now can inject any implementation
-new OrderService(new SendGridEmailService());
-new OrderService(new SESEmailService());
-new OrderService(new MockEmailService()); // For tests!
+new OrderService(new SendGridEmailService())
+new OrderService(new SESEmailService())
+new OrderService(new MockEmailService())  // For tests!
 ```
 
 ### The Dependency Rule

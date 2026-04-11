@@ -24,11 +24,11 @@ Design for all three, but remember: **developers read code 10x more than they wr
 ### 1. Consistency & Uniqueness (HIGHEST PRIORITY)
 Same concept = same name everywhere. One name per concept.
 
-```typescript
+```
 // BAD: Inconsistent names for same concept
-getUserById(id)
-fetchCustomerById(id)
-retrieveClientById(id)
+getUser(id)
+fetchCustomer(id)
+retrieveClient(id)
 
 // GOOD: Consistent
 getUser(id)
@@ -39,18 +39,18 @@ getProduct(id)
 ### 2. Understandability
 Use domain language, not technical jargon.
 
-```typescript
+```
 // BAD: Technical
-const arr = users.filter(u => u.isActive);
+users = filter(users, u -> u.isActive)
 
 // GOOD: Domain language
-const activeCustomers = users.filter(user => user.isActive);
+activeCustomers = filter(users, user -> user.isActive)
 ```
 
 ### 3. Specificity
 Avoid vague names: `data`, `info`, `manager`, `handler`, `processor`, `utils`
 
-```typescript
+```
 // BAD: Vague
 class DataManager { }
 function processInfo(data) { }
@@ -63,49 +63,49 @@ function validatePayment(payment) { }
 ### 4. Brevity (but not at cost of clarity)
 Short names are good only if meaning is preserved.
 
-```typescript
+```
 // BAD: Too cryptic
-const usrLst = getUsrs();
+usrLst = getUsrs()
 
 // BAD: Unnecessarily long
-const listOfAllActiveUsersInTheSystem = getActiveUsers();
+listOfAllActiveUsersInTheSystem = getActiveUsers()
 
 // GOOD: Brief but clear
-const activeUsers = getActiveUsers();
+activeUsers = getActiveUsers()
 ```
 
 ### 5. Searchability
 Names should be unique enough to grep/search.
 
-```typescript
+```
 // BAD: Common word, hard to search
-const data = fetch();
+data = fetch()
 
 // GOOD: Unique, searchable
-const orderSummary = fetchOrderSummary();
+orderSummary = fetchOrderSummary()
 ```
 
 ### 6. Pronounceability
 You should be able to say it in conversation.
 
-```typescript
+```
 // BAD
-const genymdhms = generateYearMonthDayHourMinuteSecond();
+genymdhms = generateYearMonthDayHourMinuteSecond()
 
 // GOOD
-const timestamp = generateTimestamp();
+timestamp = generateTimestamp()
 ```
 
 ### 7. Austerity
 Avoid unnecessary filler words.
 
-```typescript
+```
 // BAD: Redundant
-const userData = user; // 'Data' adds nothing
+userData = user  // 'Data' adds nothing
 class UserClass { }    // 'Class' adds nothing
 
 // GOOD
-const user = user;
+user = user
 class User { }
 ```
 
@@ -119,59 +119,59 @@ Functions are the building blocks of any codebase. Clean functions are **small, 
 
 The fewer parameters, the easier to read and call.
 
-```typescript
+```
 // BEST: No parameters - clear intent
-createSession();
-user.save();
+createSession()
+user.save()
 
 // GOOD: One parameter - straightforward
-isValid(email);
-file.write(data);
+isValid(email)
+file.write(data)
 
 // OKAY: Two parameters - depends on context
-login('test@test.com', 'testers');
-createProduct('Carpet', 12.99);
+login('test@test.com', 'password')
+createProduct('Carpet', 12.99)
 
 // BAD: Three+ parameters - hard to read and call
-createUser('Max', 'Max', 'test@test.com', 'testers', 31, ['Sports', 'Cooking']);
+createUser('Max', 'Mustermann', 'test@test.com', 'password', 31, ['Sports', 'Cooking'])
 ```
 
 **Reduce parameters by grouping into objects:**
 
-```typescript
+```
 // BAD: Many positional parameters
-createRectangle(10, 9, 30, 12);
+createRectangle(10, 9, 30, 12)
 
 // GOOD: Parameter object
-createRectangle({ x: 10, y: 9, width: 30, height: 12 });
+createRectangle({ x: 10, y: 9, width: 30, height: 12 })
 ```
 
 ### Keep Functions Small
 
 Small functions are easier to read and force you to extract well-named helper functions.
 
-```typescript
+```
 // BAD: Long function with mixed concerns
 function login(email, password) {
-  if (!email.includes('@') || password.length < 7) {
-    throw new Error('Invalid input!');
+  if (!email.contains('@') || password.length() < 7) {
+    throw Error('Invalid input!')
   }
-  const existingUser = database.find('users', 'email', '==', email);
+  existingUser = database.findUser(email)
   if (!existingUser) {
-    throw new Error('Could not find a user for the provided email.');
+    throw Error('Could not find a user for the provided email.')
   }
-  if (existingUser.password === password) {
+  if (existingUser.password == password) {
     // create a session
   } else {
-    throw new Error('Invalid credentials!');
+    throw Error('Invalid credentials!')
   }
 }
 
 // GOOD: Small, composed functions
 function login(email, password) {
-  validateUserInput(email, password);
-  const existingUser = findUserByEmail(email);
-  existingUser.validatePassword(password);
+  validateUserInput(email, password)
+  existingUser = findUserByEmail(email)
+  existingUser.validatePassword(password)
 }
 ```
 
@@ -181,20 +181,20 @@ Functions should do **one thing** at **one level of abstraction**.
 
 All operations in the function body should be on the **same level** of abstraction, exactly **one level below** the function name.
 
-```typescript
+```
 // BAD: Mixed levels of abstraction
 function printDocument(documentPath) {
-  const fsConfig = { mode: 'read', onError: 'retry' };
-  const document = fileSystem.readFile(documentPath, fsConfig);
-  const printer = new Printer('pdf');
-  printer.print(document);
+  fsConfig = { mode: 'read', onError: 'retry' }
+  document = fileSystem.readFile(documentPath, fsConfig)
+  printer = new Printer('pdf')
+  printer.print(document)
 }
 
 // GOOD: Consistent abstraction level
 function printDocument(documentPath) {
-  const document = readFromFile(documentPath);
-  const printer = new Printer('pdf');
-  printer.print(document);
+  document = readFromFile(documentPath)
+  printer = new Printer('pdf')
+  printer.print(document)
 }
 ```
 
@@ -205,7 +205,7 @@ Don't extract just for the sake of extraction. **Three warning signs** of bad sp
 2. You need to **scroll more** to follow a simple function
 3. You **can't find a good name** because the original name is already taken
 
-```typescript
+```
 // OVER-SPLIT: Too many trivial extractions
 function createUser(email, password) {
   validateInput(email, password);
@@ -235,7 +235,7 @@ function createUser(email, password) {
 
 A side effect is unexpected when the function name doesn't imply it.
 
-```typescript
+```
 // BAD: Unexpected side effect - name says "validate", but creates a session
 function validateUserInput(email, password) {
   if (!isEmail(email) || passwordIsInvalid(password)) {
@@ -261,7 +261,7 @@ Control structures (`if`, `for`, `while`, `switch`) can lead to suboptimal code.
 
 Use positive wording in conditions when possible.
 
-```typescript
+```
 // GOOD: Positive check - zero thinking required
 if (isEmpty(blogContent)) {
   // throw error
@@ -275,7 +275,7 @@ if (!hasContent(blogContent)) {
 
 Exception: sometimes a negative check is cleaner when there are multiple valid states.
 
-```typescript
+```
 // GOOD: Negative check avoids listing all invalid states
 if (!isOpen(transaction)) {
   // throw error
@@ -288,7 +288,7 @@ Deeply nested code is hard to read and error-prone. Strategies to flatten:
 
 #### 1. Use Guards & Fail Fast
 
-```typescript
+```
 // BAD: Deep nesting
 function messageUser(user, message) {
   if (user) {
@@ -317,7 +317,7 @@ function messageUser(user, message) {
 
 #### 2. Extract Control Structures into Functions
 
-```typescript
+```
 // BAD: Nested control structure
 function connectDatabase(uri) {
   if (!uri) {
@@ -353,7 +353,7 @@ function connectDatabase(uri) {
 
 Replace duplicated conditional logic with polymorphic objects.
 
-```typescript
+```
 // BAD: Repeated type checks
 function processTransaction(transaction) {
   if (isPayment(transaction)) {
@@ -395,7 +395,7 @@ function processTransaction(transaction) {
 
 #### 4. Embrace Errors (throw instead of error codes)
 
-```typescript
+```
 // BAD: Synthetic errors with status codes
 function createUser(email, password) {
   const inputValidity = validateInput(email, password);
@@ -439,7 +439,7 @@ function validateInput(email, password) {
 
 Distinguish between **objects** (hide data, expose behavior) and **data containers** (expose data, no behavior).
 
-```typescript
+```
 // Data Container: exposes data publicly
 class UserData {
   public name: string;
@@ -481,7 +481,7 @@ Exercises to improve OO design. Follow strictly during practice, relax slightly 
 
 ### 1. One Level of Indentation per Method
 
-```typescript
+```
 // BAD: Multiple levels
 function process(orders: Order[]) {
   for (const order of orders) {
@@ -509,7 +509,7 @@ function processOrder(order: Order) {
 
 Use early returns, guard clauses, or polymorphism.
 
-```typescript
+```
 // BAD: else
 function getDiscount(user: User): number {
   if (user.isPremium) {
@@ -530,7 +530,7 @@ function getDiscount(user: User): number {
 
 Primitives should be wrapped in domain objects when they have meaning.
 
-```typescript
+```
 // BAD: Primitive obsession
 function createUser(email: string, age: number) { }
 
@@ -555,7 +555,7 @@ function createUser(email: Email, age: Age) { }
 
 Any class with a collection should have no other instance variables.
 
-```typescript
+```
 // BAD: Collection mixed with other state
 class Order {
   items: OrderItem[] = [];
@@ -584,7 +584,7 @@ class Order {
 
 Don't chain through object graphs.
 
-```typescript
+```
 // BAD: Train wreck
 const city = order.customer.address.city;
 
@@ -596,7 +596,7 @@ const city = order.getShippingCity();
 
 If a name is too long to type, the class is doing too much.
 
-```typescript
+```
 // BAD
 const custRepo = new CustRepo();
 const ord = new Ord();
@@ -618,7 +618,7 @@ If larger, it's probably doing too much. Split it.
 
 Forces small, focused classes.
 
-```typescript
+```
 // BAD: Too many variables
 class Order {
   id: string;
@@ -648,7 +648,7 @@ class OrderDetails {
 
 Objects should have behavior, not just data. Tell objects what to do.
 
-```typescript
+```
 // BAD: Data bag with getters
 class Account {
   getBalance(): number { return this.balance; }
@@ -685,7 +685,7 @@ const result = account.withdraw(amount);
 
 Code explains what and how. Comments explain business reasons, non-obvious decisions, or warnings.
 
-```typescript
+```
 // BAD: Explains what (redundant)
 // Add 1 to counter
 counter++;
@@ -699,7 +699,7 @@ counter++;
 
 Instead of commenting, rename to make intent clear.
 
-```typescript
+```
 // BAD: Comment needed
 // Check if user can access premium features
 if (user.subscriptionLevel >= 2 && !user.isBanned) { }
@@ -725,7 +725,7 @@ if (user.canAccessPremiumFeatures()) { }
 ### Storytelling
 Code should read top-to-bottom like a story. High-level at top, details below.
 
-```typescript
+```
 class OrderProcessor {
   // Public API first
   process(order: Order): ProcessResult {

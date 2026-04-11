@@ -45,18 +45,16 @@ If you can't answer clearly, the class needs refactoring.
 
 **Command objects to do work. Don't interrogate them and do the work yourself.**
 
-```typescript
+```
 // BAD: Asking, then doing
-if (account.getBalance() >= amount) {
-  account.setBalance(account.getBalance() - amount);
+if (account.getBalance() >= amount)
+  account.setBalance(account.getBalance() - amount)
   // more logic here...
-}
 
 // GOOD: Telling
-const result = account.withdraw(amount);
-if (result.isSuccess()) {
+result = account.withdraw(amount)
+if (result.isSuccess())
   // ...
-}
 ```
 
 The object that has the data should have the behavior.
@@ -70,27 +68,23 @@ Every method has:
 - **Postconditions** - What will be true AFTER calling
 - **Invariants** - What is ALWAYS true about the object
 
-```typescript
-class BankAccount {
-  private balance: Money;
+```
+class BankAccount
+  private balance
 
   // INVARIANT: balance is never negative
 
   // PRECONDITION: amount > 0
   // POSTCONDITION: balance decreased by amount OR error returned
-  withdraw(amount: Money): WithdrawResult {
-    if (amount.isNegativeOrZero()) {
-      return WithdrawResult.invalidAmount();
-    }
+  withdraw(amount) returns WithdrawResult
+    if (amount.isNegativeOrZero())
+      return WithdrawResult.invalidAmount()
 
-    if (this.balance.isLessThan(amount)) {
-      return WithdrawResult.insufficientFunds();
-    }
+    if (this.balance.isLessThan(amount))
+      return WithdrawResult.insufficientFunds()
 
-    this.balance = this.balance.minus(amount);
-    return WithdrawResult.success(this.balance);
-  }
-}
+    this.balance = this.balance.minus(amount)
+    return WithdrawResult.success(this.balance)
 ```
 
 ---
@@ -111,25 +105,24 @@ class BankAccount {
 - Template Method pattern (intentional)
 
 ### Prefer Composition:
-```typescript
+```
 // BAD: Inheritance
-class PremiumUser extends User {
-  getDiscount(): number { return 20; }
-}
+class PremiumUser extends User
+  getDiscount() returns number
+    return 20
 
 // GOOD: Composition
-class User {
-  constructor(private discountPolicy: DiscountPolicy) {}
+class User
+  constructor(discountPolicy)
+    this.discountPolicy = discountPolicy
 
-  getDiscount(): number {
-    return this.discountPolicy.calculate();
-  }
-}
+  getDiscount() returns number
+    return this.discountPolicy.calculate()
 
 // Now discount behavior is pluggable
-new User(new PremiumDiscount());
-new User(new StandardDiscount());
-new User(new NoDiscount());
+new User(new PremiumDiscount())
+new User(new StandardDiscount())
+new User(new NoDiscount())
 ```
 
 ---
@@ -144,12 +137,12 @@ A method should only call:
 3. Methods on objects it creates
 4. Methods on its direct components
 
-```typescript
+```
 // BAD: Reaching through objects
-order.getCustomer().getAddress().getCity();
+order.getCustomer().getAddress().getCity()
 
 // GOOD: Ask the immediate friend
-order.getShippingCity();
+order.getShippingCity()
 ```
 
 This reduces coupling - changes to `Address` don't ripple through all callers.
@@ -166,31 +159,27 @@ This reduces coupling - changes to `Address` don't ripple through all callers.
 3. **Type** - concrete class hidden behind interface
 4. **Design** - architectural decisions hidden from clients
 
-```typescript
+```
 // BAD: Exposed internals
-class Order {
-  public items: Item[] = [];
-  public total: number = 0;
-}
+class Order
+  public items = []
+  public total = 0
 
 // Client can corrupt state
-order.items.push(item);
-order.total = -999; // Oops!
+order.items.push(item)
+order.total = -999  // Oops!
 
 // GOOD: Encapsulated
-class Order {
-  private items: OrderItems;
-  private total: Money;
+class Order
+  private items
+  private total
 
-  addItem(item: Item): void {
-    this.items.add(item);
-    this.recalculateTotal();
-  }
+  addItem(item)
+    this.items.add(item)
+    this.recalculateTotal()
 
-  getTotal(): Money {
-    return this.total; // Returns copy or immutable
-  }
-}
+  getTotal() returns Money
+    return this.total  // Returns copy or immutable
 ```
 
 ---
@@ -199,36 +188,32 @@ class Order {
 
 **Replace conditionals with types.**
 
-```typescript
+```
 // BAD: Type checking
-function calculateShipping(method: string, value: number): number {
-  if (method === 'standard') return value < 50 ? 5 : 0;
-  if (method === 'express') return 15;
-  if (method === 'overnight') return 25;
-  throw new Error('Unknown method');
-}
+function calculateShipping(method, value) returns number
+  if method equals 'standard'
+    return value < 50 ? 5 : 0
+  if method equals 'express'
+    return 15
+  if method equals 'overnight'
+    return 25
+  throw Error('Unknown method')
 
 // GOOD: Polymorphism
-interface ShippingMethod {
-  calculateCost(orderValue: number): number;
-}
+interface ShippingMethod
+  calculateCost(orderValue) returns number
 
-class StandardShipping implements ShippingMethod {
-  calculateCost(orderValue: number): number {
-    return orderValue < 50 ? 5 : 0;
-  }
-}
+class StandardShipping implements ShippingMethod
+  calculateCost(orderValue) returns number
+    return orderValue < 50 ? 5 : 0
 
-class ExpressShipping implements ShippingMethod {
-  calculateCost(orderValue: number): number {
-    return 15;
-  }
-}
+class ExpressShipping implements ShippingMethod
+  calculateCost(orderValue) returns number
+    return 15
 
 // Usage - no conditionals
-function calculateShipping(method: ShippingMethod, value: number): number {
-  return method.calculateCost(value);
-}
+function calculateShipping(method, value) returns number
+  return method.calculateCost(value)
 ```
 
 ---
@@ -241,25 +226,20 @@ function calculateShipping(method: ShippingMethod, value: number): number {
 - Comparable by value
 - Examples: `Money`, `Email`, `Address`, `DateRange`
 
-```typescript
-class Money {
-  constructor(
-    private readonly amount: number,
-    private readonly currency: string
-  ) {}
+```
+class Money
+  constructor(amount, currency)
+    this.amount = amount
+    this.currency = currency
 
-  equals(other: Money): boolean {
-    return this.amount === other.amount &&
-           this.currency === other.currency;
-  }
+  equals(other) returns boolean
+    return this.amount equals other.amount and
+           this.currency equals other.currency
 
-  add(other: Money): Money {
-    if (this.currency !== other.currency) {
-      throw new CurrencyMismatch();
-    }
-    return new Money(this.amount + other.amount, this.currency);
-  }
-}
+  add(other) returns Money
+    if this.currency not equals other.currency
+      throw CurrencyMismatch()
+    return new Money(this.amount + other.amount, this.currency)
 ```
 
 ### Entities
@@ -268,22 +248,18 @@ class Money {
 - Comparable by identity
 - Examples: `User`, `Order`, `Product`
 
-```typescript
-class User {
-  constructor(
-    private readonly id: UserId,
-    private email: Email,
-    private name: Name
-  ) {}
+```
+class User
+  constructor(id, email, name)
+    this.id = id
+    this.email = email
+    this.name = name
 
-  equals(other: User): boolean {
-    return this.id.equals(other.id); // Identity comparison
-  }
+  equals(other) returns boolean
+    return this.id.equals(other.id)  // Identity comparison
 
-  changeEmail(newEmail: Email): void {
-    this.email = newEmail; // Still same user
-  }
-}
+  changeEmail(newEmail)
+    this.email = newEmail  // Still same user
 ```
 
 ---
@@ -296,33 +272,28 @@ A cluster of objects treated as a single unit for data changes.
 - External code only references the root
 - Root enforces invariants for the entire cluster
 
-```typescript
+```
 // Order is the aggregate root
-class Order {
-  private items: OrderItem[] = [];
+class Order
+  private items = []
 
   // All access through the root
-  addItem(product: Product, quantity: number): void {
-    const item = new OrderItem(product, quantity);
-    this.items.push(item);
-    this.validateTotal();
-  }
+  addItem(product, quantity)
+    item = new OrderItem(product, quantity)
+    this.items.push(item)
+    this.validateTotal()
 
-  removeItem(itemId: ItemId): void {
-    this.items = this.items.filter(i => !i.id.equals(itemId));
-  }
+  removeItem(itemId)
+    this.items = filter(this.items, i => not i.id.equals(itemId))
 
   // Root enforces invariants
-  private validateTotal(): void {
-    if (this.calculateTotal().exceeds(MAX_ORDER_VALUE)) {
-      throw new OrderTotalExceeded();
-    }
-  }
-}
+  private validateTotal()
+    if this.calculateTotal().exceeds(MAX_ORDER_VALUE)
+      throw OrderTotalExceeded()
 
 // BAD: Accessing items directly
-order.items.push(new OrderItem(...)); // Bypasses validation!
+order.items.push(new OrderItem(...))  // Bypasses validation!
 
 // GOOD: Through the root
-order.addItem(product, 2); // Validation happens
+order.addItem(product, 2)  // Validation happens
 ```

@@ -1,6 +1,6 @@
 ---
 name: solid
-description: Use this skill when writing code, implementing features, refactoring, planning architecture, designing systems, reviewing code, or debugging. This skill transforms junior-level code into senior-engineer quality software through SOLID principles, TDD, clean code practices, and professional software design.
+description: Use this skill when writing code, implementing features, refactoring, planning architecture, designing systems, reviewing code, or debugging in any object-oriented language. This skill transforms junior-level code into senior-engineer quality software through SOLID principles, TDD, clean code practices, and professional software design.
 ---
 
 # Solid Skills: Professional Software Engineering
@@ -86,24 +86,44 @@ See: [references/solid-principles.md](references/solid-principles.md)
 **Structure:**
 - One level of indentation per method
 - No `else` keyword when possible (early returns)
-- When validating untrusted strings against an object/map, use `Object.hasOwn(...)` (or `Object.prototype.hasOwnProperty.call(...)`) — do not use the `in` operator, which matches prototype keys
+- When validating untrusted strings against a collection/map lookup, check for key existence before access (avoid null/nil/undefined) — behavior varies by language
 - **ALWAYS wrap primitives in domain objects** - IDs, emails, money amounts, etc.
-- First-class collections (wrap arrays in classes)
+- First-class collections (wrap arrays/lists in classes)
 - One dot per line (Law of Demeter)
 - Keep entities small (< 50 lines for classes, < 10 for methods)
 - No more than two instance variables per class
 - Distinguish between **objects** (hide data, expose behavior) and **data containers** (expose data) - don't mix types
 
 **Value Objects are MANDATORY for:**
-```typescript
+```
+// Language-agnostic pseudocode
 // ALWAYS create value objects for:
-class UserId { constructor(private readonly value: string) {} }
-class Email { constructor(private readonly value: string) { /* validate */ } }
-class Money { constructor(private readonly amount: number, private readonly currency: string) {} }
-class OrderId { constructor(private readonly value: string) {} }
+class UserId {
+  private readonly value: String
+  constructor(value: String) {
+    this.value = value
+  }
+}
+
+class Email {
+  private readonly value: String
+  constructor(value: String) {
+    // Validate email format
+    this.value = value
+  }
+}
+
+class Money {
+  private readonly amount: Number
+  private readonly currency: String
+  constructor(amount: Number, currency: String) {
+    this.amount = amount
+    this.currency = currency
+  }
+}
 
 // NEVER use raw primitives for domain concepts:
-// BAD: function createOrder(userId: string, email: string)
+// BAD: function createOrder(userId: String, email: String)
 // GOOD: function createOrder(userId: UserId, email: Email)
 ```
 
@@ -204,19 +224,20 @@ See: [references/design-patterns.md](references/design-patterns.md)
 3. **E2E/Acceptance Tests** - Full system, user perspective
 
 **Arrange-Act-Assert Pattern:**
-```typescript
+```
+// Language-agnostic pseudocode
 // Arrange - Set up test state
-const calculator = new Calculator();
+calculator = new Calculator()
 
 // Act - Execute the behavior
-const result = calculator.add(2, 3);
+result = calculator.add(2, 3)
 
 // Assert - Verify the outcome
-expect(result).toBe(5);
+assert result == 5
 ```
 
 **Test Naming:** Use concrete examples, not abstract statements
-```typescript
+```
 // BAD: 'can add numbers'
 // GOOD: 'when adding 2 + 3, returns 5'
 ```

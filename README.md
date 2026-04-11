@@ -8,7 +8,7 @@ Skills follow the [Agent Skills](https://github.com/anthropics/agent-skills) for
 
 ### solid
 
-Transform junior-level code into senior-engineer quality software. Primarily designed for **TypeScript** and **NestJS** projects, but applicable to any object-oriented codebase.
+Transform junior-level code into senior-engineer quality software. Applicable to any object-oriented language: **Java, Kotlin, Dart, TypeScript, C#, Python**, and others.
 
 **Use when:**
 
