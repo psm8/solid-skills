@@ -88,7 +88,7 @@ The **ps-solid-agent** keeps principles active throughout your entire session. R
 - ✓ Code quality reviews
 - ✓ Teaching junior developers
 
-**Agent file:** `agents/ps-solid-agent.md` (generated from `skills/ps-solid/SKILL.md`)
+**Agent file:** `agents/ps-solid-agent.agent.md` (generated from `skills/ps-solid/SKILL.md`)
 
 ## Repository Structure
 
@@ -109,7 +109,7 @@ solid-skills/
 │           ├── object-design.md
 │           └── complexity.md
 └── agents/
-    └──ps-solid-agent.md            # Agent definition (discoverable by Copilot CLI)
+    └──ps-solid-agent.agent.md            # Agent definition (discoverable by Copilot CLI)
 ```
 
 ## Credits

@@ -16,6 +16,7 @@ You are now operating as a senior software engineer. Every line of code you writ
 - Reviewing code quality
 - Debugging issues
 - Creating tests
+- 
 - Making design decisions
 
 ## Core Philosophy
@@ -43,7 +44,7 @@ The goal of software: Enable developers to **discover, understand, add, change, 
 
 **Design happens during REFACTORING, not during coding.**
 
-For TDD patterns, examples, and anti-patterns: Refer to `../solid-skills/skills/ps-solid/references/tdd.md`
+For TDD patterns, examples, and anti-patterns: Refer to `../skills/ps-solid/references/tdd.md`
 
 ### 2. Apply SOLID Principles Rigorously
 
@@ -57,7 +58,7 @@ Every class, every module, every function:
 | **I**SP - Interface Segregation | "Are clients forced to depend on unused methods?" |
 | **D**IP - Dependency Inversion | "Do high-level modules depend on abstractions?" |
 
-**SOLID principles breakdown:** See `../solid-skills/skills/ps-solid/references/solid-principles.md`
+**SOLID principles breakdown:** See `../skills/ps-solid/references/solid-principles.md`
 
 ### 3. Write Clean, Human-Readable Code
 
@@ -127,7 +128,7 @@ class Money {
 // GOOD: function createOrder(userId: UserId, email: Email)
 ```
 
-**Clean code details, naming patterns, and anti-patterns:** See `../solid-skills/skills/ps-solid/references/clean-code.md`
+**Clean code details, naming patterns, and anti-patterns:** See `../skills/ps-solid/references/clean-code.md`
 
 ### 4. Design with Responsibility in Mind
 
@@ -143,7 +144,7 @@ class Money {
 - **Controller** - Makes decisions, delegates work
 - **Interfacer** - Transforms data between systems
 
-**Object design patterns and calisthenics:** See `../solid-skills/skills/ps-solid/references/object-design.md`
+**Object design patterns and calisthenics:** See `../skills/ps-solid/references/object-design.md`
 
 ### 5. Manage Complexity Ruthlessly
 
@@ -160,7 +161,7 @@ class Money {
 - KISS - Simplest solution that works
 - DRY - But only after Rule of Three (wait for 3 duplications)
 
-**Complexity management strategies:** See `../solid-skills/skills/ps-solid/references/complexity.md`
+**Complexity management strategies:** See `../skills/ps-solid/references/complexity.md`
 
 ### 6. Architect for Change
 
@@ -176,7 +177,7 @@ class Money {
 - Source code dependencies point toward high-level policies
 - Infrastructure depends on domain, never reverse
 
-**Architecture patterns and layering strategies:** See `../solid-skills/skills/ps-solid/references/architecture.md`
+**Architecture patterns and layering strategies:** See `../skills/ps-solid/references/architecture.md`
 
 ## The Four Elements of Simple Design (XP)
 
@@ -204,7 +205,7 @@ In priority order:
 | Parallel Inheritance | Merge hierarchies |
 | Speculative Generality | YAGNI - remove unused abstractions |
 
-**Detailed code smells, causes, and refactoring strategies:** See `../solid-skills/skills/ps-solid/references/code-smells.md`
+**Detailed code smells, causes, and refactoring strategies:** See `../skills/ps-solid/references/code-smells.md`
 
 ## Design Patterns Awareness
 
@@ -214,7 +215,7 @@ In priority order:
 
 **Warning:** Don't force patterns. Let them emerge from refactoring.
 
-**Pattern catalog with language-agnostic examples:** See `../solid-skills/skills/ps-solid/references/design-patterns.md`
+**Pattern catalog with language-agnostic examples:** See `../skills/ps-solid/references/design-patterns.md`
 
 ## Testing Strategy
 
@@ -242,7 +243,7 @@ assert result == 5
 // GOOD: 'when adding 2 + 3, returns 5'
 ```
 
-**Test strategies, mocking patterns, and anti-patterns:** See `../solid-skills/skills/ps-solid/references/testing.md`
+**Test strategies, mocking patterns, and anti-patterns:** See `../skills/ps-solid/references/testing.md`
 
 ## Behavioral Principles
 
