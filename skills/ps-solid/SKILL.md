@@ -239,7 +239,7 @@ assert result == 5
 **Test Naming:** Use concrete examples, not abstract statements
 ```
 // BAD: 'can add numbers'
-// GOOD: 'when adding 2 + 3, returns 5'
+// GOOD: add_twoAndThree_returnsFive   (subject_precondition_outcome, no when/given/should/articles)
 ```
 
 See: [references/testing.md](references/testing.md)
