@@ -146,7 +146,7 @@ test isPalindrome_racecar_true
 
 ### Format
 
-Three parts, `subject_precondition_outcome`, with no filler words (`when`, `given`, `should`, `then`, articles):
+Three parts, `subject_precondition_outcome`, with no filler words (`when`, `given`, `should`, articles):
 
 ```
 applyTax_shippingToTexas_adds6Percent
