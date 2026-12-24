@@ -17,7 +17,7 @@ Write a failing test that describes the behavior you want. The test should:
 test 'can add numbers' { ... }
 
 // GOOD: Concrete example
-test 'when adding 2 + 3, returns 5' { ... }
+test add_twoAndThree_returnsFive { ... }
 ```
 
 ### GREEN Phase
@@ -119,10 +119,10 @@ Sometimes it helps to write AAA in reverse:
 
 ```
 // BAD: Technical, implementation-focused
-test 'should set the data property to 1' { ... }
+test setData_one_setsDataProperty { ... }
 
 // GOOD: Behavior-focused, domain language
-test 'should recognize "mom" as a palindrome' { ... }
+test isPalindrome_mom_true { ... }
 ```
 
 ## Classic vs Mockist TDD

@@ -139,26 +139,19 @@ test 'sets the data property'
 ### Good: Concrete Examples, Domain Language
 
 ```
-test 'calculates 20% discount for premium users'
-test 'returns error when cart is empty'
-test 'recognizes "racecar" as a palindrome'
+test discount_premiumUser_twentyPercent
+test checkout_emptyCart_fails
+test isPalindrome_racecar_true
 ```
 
 ### Format
 
+Three parts, `subject_precondition_outcome`, with no filler words (`when`, `given`, `should`, articles):
+
 ```
-// Option 1: should + behavior
-test 'should apply tax based on shipping state'
-
-// Option 2: when + then
-test 'when adding 2 + 3, then returns 5'
-
-// Option 3: Given-When-Then (for complex scenarios)
-describe 'given a premium user' {
-  describe 'when they checkout' {
-    test 'then they receive 20% discount' { ... }
-  }
-}
+applyTax_shippingToTexas_adds6Percent
+checkout_premiumUser_gets20PercentDiscount
+greet_paddedName_greetsTrimmedName
 ```
 
 ---
